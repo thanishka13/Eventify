@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Eventify</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #100e14; color: #f8f6fc; font-family: 'DM Sans', sans-serif; min-height: 100vh; display: flex; flex-direction: column; }
+    a { text-decoration: none; color: inherit; }
+    nav { padding: 20px 7%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #332b40; }
+    .logo { font-family: 'Outfit', sans-serif; font-size: 27px; font-weight: 800; }
+    .logo span { color: #a88bff; }
+    .nav-links { display: flex; gap: 26px; color: #b8b2c3; font-size: 14px; align-items: center; }
+    .nav-links a:hover { color: #a88bff; }
+    
+    .auth-container { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+    .auth-box { width: 100%; max-width: 440px; background: #1b1722; border: 1px solid #332b40; border-radius: 14px; padding: 32px; }
+    .auth-box h1 { font-family: 'Outfit', sans-serif; font-size: 32px; margin-bottom: 8px; }
+    .auth-box p { color: #b8b2c3; font-size: 14px; margin-bottom: 24px; }
+    
+    .form-group { margin-bottom: 18px; }
+    .form-group label { display: block; font-size: 13px; margin-bottom: 7px; color: #f8f6fc; }
+    .form-group input { width: 100%; padding: 12px 14px; background: #100e14; border: 1px solid #44384f; border-radius: 8px; color: white; outline: none; font: inherit; }
+    .form-group input:focus { border-color: #a88bff; }
+    
+    .btn-submit { width: 100%; padding: 13px; background: #a88bff; border: none; border-radius: 8px; color: #17111f; font-weight: 700; font-size: 15px; cursor: pointer; transition: 0.2s; margin-top: 10px; }
+    .btn-submit:hover { background: #c6b4ff; }
+    
+    .alert { padding: 12px; border-radius: 6px; font-size: 13px; margin-bottom: 18px; display: none; }
+    .alert-error { background: #3b181e; border: 1px solid #732635; color: #ff9fb2; }
+    .alert-success { background: #163625; border: 1px solid #235c3e; color: #a3f7c4; }
+    .auth-footer { text-align: center; margin-top: 20px; font-size: 13px; color: #b8b2c3; }
+    .auth-footer a { color: #a88bff; font-weight: 600; }
+  </style>
+</head>
+<script>
+  (function updateDynamicNav() {
+    const navContainer = document.querySelector('.nav-links');
+    if (!navContainer) return;
+
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+    const token = localStorage.getItem('token');
+
+    if (user && token) {
+      navContainer.innerHTML = `
+        <a href="./index.html">Home</a>
+        <a href="./events.html">Past Events</a>
+        <a href="./explore.html">Explore Events</a>
+        <a href="./profile.html" style="color: #a88bff; font-weight: 700;">👤 Profile (${(user.role || 'user').toUpperCase()})</a>
+      `;
+    } else {
+      navContainer.innerHTML = `
+        <a href="./index.html">Home</a>
+        <a href="./events.html">Past Events</a>
+        <a href="./explore.html">Explore Events</a>
+        <a href="./login.html">Login</a>
+        <a href="./register.html">Register</a>
+      `;
+    }
+  })();
+</script>
+<body>
+
+  <nav>
+  <a href="./index.html" class="logo">Event<span>ify.</span></a>
+  <div class="nav-links" id="navLinks">
+    <a href="./index.html">Home</a>
+    <a href="./events.html">Past Events</a>
+    <a href="./explore.html">Explore Events</a>
+    <a href="./login.html">Login</a>
+    <a href="./register.html">Register</a>
+  </div>
+</nav>
+
+  <div class="auth-container">
+    <div class="auth-box">
+      <h1>Welcome Back</h1>
+      <p>Log in to your Eventify account to continue.</p>
+
+      <div id="alertMsg" class="alert"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" required placeholder="you@example.com">
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" required placeholder="Enter your password">
+        </div>
+
+        <button type="submit" class="btn-submit">Log In</button>
+      </form>
+
+      <div class="auth-footer">
+        Don't have an account? <a href="./register.html">Sign up</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const alertMsg = document.getElementById('alertMsg');
+
+    // form.addEventListener('submit', async (e) => {
+    //   e.preventDefault();
+      
+    //   const email = document.getElementById('email').value.trim();
+    //   const password = document.getElementById('password').value;
+
+    //   try {
+    //     const response = await fetch('http://localhost:5000/api/login', {
+    //       method: 'POST',
+    //       headers: { 'Content-Type': 'application/json' },
+    //       body: JSON.stringify({ email, password })
+    //     });
+
+    //     const data = await response.json();
+
+    //     if (!response.ok) {
+    //       alertMsg.className = 'alert alert-error';
+    //       alertMsg.textContent = data.error || 'Login failed.';
+    //       alertMsg.style.display = 'block';
+    //       return;
+    //     }
+
+    //     localStorage.setItem('token', data.token);
+    //     localStorage.setItem('user', JSON.stringify(data.user));
+
+    //     alertMsg.className = 'alert alert-success';
+    //     alertMsg.textContent = 'Login successful! Redirecting...';
+    //     alertMsg.style.display = 'block';
+
+    //     setTimeout(() => {
+    //       window.location.href = './explore.html';
+    //     }, 1200);
+
+    //   } catch (err) {
+    //     alertMsg.className = 'alert alert-error';
+    //     alertMsg.textContent = 'Cannot connect to backend server.';
+    //     alertMsg.style.display = 'block';
+    //   }
+    // });
+
+    // Replace the loginForm submit handler script in login.html with this:
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  try {
+    const response = await fetch('http://localhost:5502/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      alertMsg.className = 'alert alert-error';
+      alertMsg.textContent = data.error || 'Login failed.';
+      alertMsg.style.display = 'block';
+      return;
+    }
+
+    localStorage.setItem('token', data.token);
+    localStorage.setItem('user', JSON.stringify(data.user));
+
+    alertMsg.className = 'alert alert-success';
+    alertMsg.textContent = 'Login successful! Redirecting...';
+    alertMsg.style.display = 'block';
+
+    setTimeout(() => {
+      // Role Routing: Admin goes to admin dashboard, regular User goes to explore events
+      if (data.user.role === 'admin') {
+        window.location.href = './admin.html';
+      } else {
+        window.location.href = './explore.html';
+      }
+    }, 1200);
+
+  } catch (err) {
+    alertMsg.className = 'alert alert-error';
+    alertMsg.textContent = 'Cannot connect to backend server.';
+    alertMsg.style.display = 'block';
+  }
+});
+  </script>
+</body>
+</html>

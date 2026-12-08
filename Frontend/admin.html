@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Eventify</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #100e14;
+      --card: #1b1822;
+      --purple: #a88bff;
+      --purple-light: #c6b4ff;
+      --text: #f8f6fc;
+      --muted: #b8b2c3;
+      --border: #332b40;
+      --danger: #ff5c7c;
+    }
+    body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+    a { text-decoration: none; color: inherit; }
+
+    /* Top Navigation */
+    nav { padding: 18px 6%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); background: #15111c; position: sticky; top: 0; z-index: 50; }
+    .logo { font-family: 'Outfit', sans-serif; font-size: 26px; font-weight: 800; }
+    .logo span { color: var(--purple); }
+    .nav-right { display: flex; align-items: center; gap: 20px; }
+    .nav-links { display: flex; gap: 24px; color: var(--muted); font-size: 14px; align-items: center; }
+    .nav-links a:hover { color: var(--purple); }
+
+    /* User Profile Avatar Icon */
+    .profile-avatar { width: 40px; height: 40px; border-radius: 50%; background: #2a2038; border: 2px solid var(--purple); color: var(--purple); font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; }
+    .profile-avatar:hover { background: var(--purple); color: #100e14; transform: scale(1.05); }
+
+    /* Main Dashboard Grid Layout */
+    .dashboard-container { padding: 30px 6%; max-width: 1440px; margin: 0 auto; }
+    .dash-header { margin-bottom: 25px; }
+    .dash-header h1 { font-family: 'Outfit', sans-serif; font-size: 30px; }
+
+    .grid-container { display: grid; grid-template-columns: 380px 1fr; gap: 28px; align-items: start; }
+
+    /* Form Panel */
+    .panel-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+    .panel-card h3 { font-family: 'Outfit', sans-serif; font-size: 20px; margin-bottom: 18px; color: var(--purple); border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 12px; margin-bottom: 5px; color: var(--muted); }
+    .form-group input, .form-group select { width: 100%; padding: 10px 12px; background: #100e14; border: 1px solid #44384f; border-radius: 8px; color: white; outline: none; font-size: 13px; }
+    .form-group input:focus, .form-group select:focus { border-color: var(--purple); }
+    .btn-submit { width: 100%; padding: 12px; background: var(--purple); border: none; border-radius: 8px; color: #17111f; font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.2s; margin-top: 10px; }
+    .btn-submit:hover { background: var(--purple-light); }
+
+    /* Table Panel */
+    .table-wrapper { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+    th { background: #14111a; padding: 14px; color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+    td { padding: 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:hover { background: rgba(255, 255, 255, 0.02); }
+    .btn-del { background: rgba(255, 92, 124, 0.15); border: 1px solid var(--danger); color: var(--danger); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; transition: 0.2s; }
+    .btn-del:hover { background: var(--danger); color: white; }
+
+    /* Modal Overlay */
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
+    .modal.show { display: flex; }
+    .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 520px; padding: 28px; position: relative; max-height: 85vh; overflow-y: auto; }
+    .close-modal { position: absolute; right: 20px; top: 18px; background: none; border: none; color: white; font-size: 24px; cursor: pointer; }
+
+    /* Profile Card Details */
+    .profile-info { text-align: center; margin-bottom: 20px; }
+    .profile-info .large-avatar { width: 70px; height: 70px; border-radius: 50%; background: #2a2038; border: 2px solid var(--purple); color: var(--purple); font-size: 28px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
+    .role-badge { display: inline-block; background: rgba(168, 139, 255, 0.15); color: var(--purple); border: 1px solid var(--purple); padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; margin-top: 6px; }
+
+    .tickets-section { margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px; }
+    .tickets-section h4 { font-size: 15px; margin-bottom: 12px; color: var(--purple); }
+    .ticket-card { background: #100e14; border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .btn-logout { width: 100%; padding: 12px; background: var(--danger); border: none; border-radius: 8px; color: white; font-weight: 700; cursor: pointer; margin-top: 20px; }
+
+    @media (max-width: 900px) {
+      .grid-container { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="./index.html" class="logo">Event<span>ify.</span></a>
+    <div class="nav-right">
+      <div class="nav-links">
+        <a href="./index.html">Home</a>
+        <a href="./events.html">Past Events</a>
+        <a href="./explore.html">Explore Events</a>
+      </div>
+      <!-- Circle Profile Icon -->
+      <div class="profile-avatar" id="profileBtn" title="View Profile">A</div>
+    </div>
+  </nav>
+
+  <div class="dashboard-container">
+    <div class="dash-header">
+      <h1>Admin Management Panel</h1>
+      <p style="color: var(--muted); font-size: 13px;">Create new event listings or manage existing active events.</p>
+    </div>
+
+    <div class="grid-container">
+      
+      <!-- Form Panel -->
+      <div class="panel-card">
+        <h3>Add New Event</h3>
+        <form id="addEventForm">
+          <div class="form-group"><label>Event ID</label><input type="text" id="evId" required placeholder="e.g. tech2026"></div>
+          <div class="form-group"><label>Title</label><input type="text" id="evTitle" required placeholder="Event Title"></div>
+          <div class="form-group">
+            <label>Category</label>
+            <select id="evCat" required>
+              <option value="technology">Technology</option>
+              <option value="music">Music</option>
+              <option value="workshop">Workshop</option>
+              <option value="art">Art & Culture</option>
+              <option value="business">Business</option>
+              <option value="gaming">Gaming</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Date</label><input type="text" id="evDate" required placeholder="14 November 2026"></div>
+          <div class="form-group"><label>Time</label><input type="text" id="evTime" required placeholder="10 AM"></div>
+          <div class="form-group"><label>Location</label><input type="text" id="evLoc" required placeholder="Venue name, City"></div>
+          <div class="form-group"><label>Price (₹)</label><input type="number" id="evPrice" required placeholder="499"></div>
+          <div class="form-group"><label>Prize Pool</label><input type="text" id="evPrize" required placeholder="₹50,000"></div>
+          <div class="form-group"><label>Image URL</label><input type="text" id="evImg" required placeholder="https://images.unsplash.com/..."></div>
+          <button type="submit" class="btn-submit">Create Event</button>
+        </form>
+      </div>
+
+      <!-- Table Panel -->
+      <div class="panel-card">
+        <h3>Current Active Events</h3>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Title</th><th>Category</th><th>Price</th><th>Action</th></tr>
+            </thead>
+            <tbody id="eventsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div class="modal" id="profileModal">
+    <div class="modal-box">
+      <button class="close-modal" id="closeProfile">&times;</button>
+      <div class="profile-info">
+        <div class="large-avatar" id="modalInitial">A</div>
+        <h2 id="modalName">User Name</h2>
+        <p id="modalEmail" style="color: var(--muted); font-size: 13px;">user@example.com</p>
+        <span class="role-badge" id="modalRole">ADMIN</span>
+      </div>
+
+      <div class="tickets-section">
+        <h4>Booked Tickets</h4>
+        <div id="userTicketsList">
+          <p style="color: var(--muted); font-size: 12px;">Loading tickets...</p>
+        </div>
+      </div>
+
+      <button class="btn-logout" id="logoutBtn">Log Out</button>
+    </div>
+  </div>
+
+  <script>
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    const token = localStorage.getItem('token');
+
+    // 1. Admin Guard Check
+    if (user.role !== 'admin' || !token) {
+      alert('Access restricted to admins only.');
+      window.location.href = './login.html';
+    }
+
+    // 2. Set Profile Details
+    const userInitial = (user.name || 'A').charAt(0).toUpperCase();
+    document.getElementById('profileBtn').textContent = userInitial;
+    document.getElementById('modalInitial').textContent = userInitial;
+    document.getElementById('modalName').textContent = user.name || 'Admin';
+    document.getElementById('modalEmail').textContent = user.email || '';
+    document.getElementById('modalRole').textContent = (user.role || 'user').toUpperCase();
+
+    // 3. Fetch Events
+    async function fetchEvents() {
+      try {
+        const res = await fetch('http://localhost:5502/api/events');
+        const data = await res.json();
+        const tbody = document.getElementById('eventsTableBody');
+        tbody.innerHTML = '';
+
+        if (!data.events || data.events.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--muted);">No events found.</td></tr>`;
+          return;
+        }
+
+        data.events.forEach(ev => {
+          tbody.innerHTML += `
+            <tr>
+              <td><b>${ev.id}</b></td>
+              <td>${ev.title}</td>
+              <td>${ev.category}</td>
+              <td>₹${ev.price}</td>
+              <td><button class="btn-del" onclick="deleteEvent('${ev.id}')">Delete</button></td>
+            </tr>
+          `;
+        });
+      } catch (err) {
+        console.error('Error fetching events:', err);
+      }
+    }
+
+    // 4. Create Event Submit Handler
+    const addEventForm = document.getElementById('addEventForm');
+    addEventForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const payload = {
+        id: document.getElementById('evId').value.trim(),
+        title: document.getElementById('evTitle').value.trim(),
+        category: document.getElementById('evCat').value,
+        date: document.getElementById('evDate').value.trim(),
+        time: document.getElementById('evTime').value.trim(),
+        location: document.getElementById('evLoc').value.trim(),
+        price: Number(document.getElementById('evPrice').value),
+        prize: document.getElementById('evPrize').value.trim(),
+        image_url: document.getElementById('evImg').value.trim()
+      };
+
+      try {
+        const res = await fetch('http://localhost:5502/api/events', {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json', 
+            'Authorization': `Bearer ${token}` 
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          alert(data.error || 'Failed to create event.');
+          return;
+        }
+
+        alert('Event created successfully!');
+        addEventForm.reset(); // Fixed form reset
+        fetchEvents();
+      } catch (err) {
+        console.error('Error creating event:', err);
+        alert('Cannot connect to backend server.');
+      }
+    });
+
+    // 5. Delete Event
+    async function deleteEvent(id) {
+      if (confirm('Delete this event?')) {
+        try {
+          const res = await fetch(`http://localhost:5502/api/events/${id}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          if (res.ok) fetchEvents();
+          else alert('Failed to delete event.');
+        } catch (err) {
+          console.error('Error deleting event:', err);
+        }
+      }
+    }
+
+    // 6. Profile Modal
+    const profileModal = document.getElementById('profileModal');
+    document.getElementById('profileBtn').addEventListener('click', () => {
+      profileModal.classList.add('show');
+      fetchUserTickets();
+    });
+    document.getElementById('closeProfile').addEventListener('click', () => profileModal.classList.remove('show'));
+
+    async function fetchUserTickets() {
+      const list = document.getElementById('userTicketsList');
+      try {
+        const res = await fetch('http://localhost:5502/api/bookings/user', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (!data.bookings || data.bookings.length === 0) {
+          list.innerHTML = `<p style="color: var(--muted); font-size: 12px;">No booked tickets found.</p>`;
+          return;
+        }
+        list.innerHTML = data.bookings.map(b => `
+          <div class="ticket-card">
+            <div>
+              <strong>${b.event_title}</strong><br>
+              <small style="color: var(--muted);">${b.booking_ref} · ${b.quantity} ticket(s)</small>
+            </div>
+            <strong style="color: var(--purple);">₹${b.total_amount}</strong>
+          </div>
+        `).join('');
+      } catch (err) {
+        list.innerHTML = `<p style="color: var(--muted); font-size: 12px;">No booked tickets yet.</p>`;
+      }
+    }
+
+    // Logout
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.clear();
+      window.location.href = './login.html';
+    });
+
+    fetchEvents();
+  </script>
+</body>
+</html>

@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Past Experiences | Eventify</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #100e14;
+      --panel: #1a1721;
+      --purple: #a88bff;
+      --muted: #b2aebb;
+      --white: #f7f4fb;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Navigation */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 8%;
+      border-bottom: 1px solid #302a39;
+    }
+
+    .logo {
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: -1px;
+    }
+
+    .logo span {
+      color: var(--purple);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 30px;
+      color: #d2cdd9;
+      font-size: 14px;
+    }
+
+    .nav-links a:hover {
+      color: var(--purple);
+    }
+
+    /* Editorial introduction */
+    .intro {
+      padding: 75px 8% 45px;
+    }
+
+    .eyebrow {
+      color: var(--purple);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .intro h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(42px, 7vw, 82px);
+      line-height: 1.08;
+      max-width: 850px;
+      margin: 20px 0;
+      font-weight: 500;
+    }
+
+    .intro h1 em {
+      color: var(--purple);
+      font-weight: 500;
+    }
+
+    .intro p {
+      max-width: 580px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    /* Large featured story */
+    .feature {
+      margin: 15px 8% 100px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      background: var(--panel);
+      border: 1px solid #332b40;
+    }
+
+    .feature-image {
+      min-height: 440px;
+      overflow: hidden;
+    }
+
+    .feature-image img {
+      width: 100%;
+      height: 100%;
+      min-height: 440px;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s;
+    }
+
+    .feature:hover .feature-image img {
+      transform: scale(1.04);
+    }
+
+    .feature-copy {
+      padding: 45px 38px;
+      align-self: center;
+    }
+
+    .feature-copy .number {
+      color: var(--purple);
+      font-size: 13px;
+      letter-spacing: 2px;
+    }
+
+    .feature-copy h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 39px;
+      line-height: 1.2;
+      margin: 18px 0;
+    }
+
+    .feature-copy p {
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+
+    .tag {
+      display: inline-block;
+      border: 1px solid #514265;
+      color: #d4c5ff;
+      border-radius: 30px;
+      padding: 6px 12px;
+      font-size: 11px;
+      margin: 0 5px 8px 0;
+    }
+
+    /* Asymmetric story section */
+    .stories {
+      padding: 0 8% 100px;
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 20px;
+      margin-bottom: 35px;
+      border-bottom: 1px solid #39313f;
+      padding-bottom: 20px;
+    }
+
+    .section-heading h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 4vw, 48px);
+      font-weight: 500;
+    }
+
+    .section-heading p {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .story-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 35px;
+      align-items: start;
+    }
+
+    .story img {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+      display: block;
+      margin-bottom: 20px;
+    }
+
+    .story.large img {
+      height: 420px;
+    }
+
+    .story .meta {
+      color: var(--purple);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .story h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      line-height: 1.25;
+      margin: 10px 0;
+    }
+
+    .story p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .story-stack {
+      display: grid;
+      gap: 38px;
+    }
+
+    /* Experience timeline */
+    .timeline-section {
+      background: #17131d;
+      padding: 80px 8%;
+    }
+
+    .timeline-section h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(34px, 5vw, 52px);
+      font-weight: 500;
+      margin: 12px 0;
+    }
+
+    .timeline-intro {
+      color: var(--muted);
+      max-width: 550px;
+      margin-bottom: 45px;
+    }
+
+    .timeline {
+      max-width: 800px;
+      border-left: 1px solid #655080;
+      margin-left: 10px;
+    }
+
+    .timeline-item {
+      position: relative;
+      padding: 0 0 38px 32px;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -6px;
+      top: 8px;
+      width: 11px;
+      height: 11px;
+      background: var(--purple);
+      border-radius: 50%;
+    }
+
+    .timeline-item .date {
+      color: var(--purple);
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+
+    .timeline-item h3 {
+      font-size: 20px;
+      margin: 5px 0;
+    }
+
+    .timeline-item p {
+      color: var(--muted);
+      max-width: 650px;
+      font-size: 14px;
+    }
+
+    /* Closing section */
+    .closing {
+      margin: 90px 8%;
+      padding: 60px 25px;
+      text-align: center;
+      border: 1px solid #49365f;
+      background: linear-gradient(120deg, #20172d, #15111c);
+    }
+
+    .closing h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 5vw, 50px);
+      margin-bottom: 12px;
+    }
+
+    .closing p {
+      color: var(--muted);
+      margin-bottom: 25px;
+    }
+
+    .button {
+      display: inline-block;
+      padding: 12px 23px;
+      background: var(--purple);
+      color: #17111f;
+      font-weight: 700;
+      font-size: 13px;
+      border-radius: 4px;
+      transition: 0.25s;
+    }
+
+    .button:hover {
+      background: #c4b2ff;
+      transform: translateY(-2px);
+    }
+
+    footer {
+      padding: 25px 8%;
+      border-top: 1px solid #302a39;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      font-size: 12px;
+    }
+
+    @media (max-width: 760px) {
+      nav {
+        padding: 20px 5%;
+        align-items: flex-start;
+        gap: 18px;
+      }
+
+      .nav-links {
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        font-size: 12px;
+      }
+
+      .intro {
+        padding: 55px 6% 35px;
+      }
+
+      .feature {
+        margin: 10px 6% 70px;
+        grid-template-columns: 1fr;
+      }
+
+      .feature-image,
+      .feature-image img {
+        min-height: 260px;
+        height: 260px;
+      }
+
+      .feature-copy {
+        padding: 28px 24px;
+      }
+
+      .stories,
+      .timeline-section {
+        padding-left: 6%;
+        padding-right: 6%;
+      }
+
+      .story-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .story.large img,
+      .story img {
+        height: 270px;
+      }
+
+      .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .closing {
+        margin: 60px 6%;
+      }
+
+      footer {
+        flex-direction: column;
+      }
+    }
+  </style>
+  
+</head>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+    const token = localStorage.getItem('token');
+    const navLinks = document.getElementById('navLinks');
+
+    if (!navLinks) return;
+
+    if (user && token) {
+      const initial = (user.name || 'U').charAt(0).toUpperCase();
+
+      // Dynamically replace Login and Register with the Profile avatar icon
+      navLinks.innerHTML = `
+        <a href="./index.html">Home</a>
+        <a href="./events.html">Past Events</a>
+        <a href="./explore.html">Explore Events</a>
+        ${user.role === 'admin' ? '<a href="./admin.html" style="color:#a88bff; font-weight:700;">Admin Dashboard</a>' : ''}
+        <a href="./explore.html" style="width:36px; height:36px; border-radius:50%; background:#2a2038; border:2px solid #a88bff; color:#a88bff; font-weight:700; display:flex; align-items:center; justify-content:center; text-decoration:none;" title="View Profile">${initial}</a>
+      `;
+    } else {
+      // Keep Login and Register if user is not logged in
+      navLinks.innerHTML = `
+        <a href="./index.html">Home</a>
+        <a href="./events.html">Past Events</a>
+        <a href="./explore.html">Explore Events</a>
+        <a href="./login.html">Login</a>
+        <a href="./register.html">Register</a>
+      `;
+    }
+  });
+</script>
+<body>
+
+ <nav>
+    <a href="./index.html" class="logo">Event<span>ify.</span></a>
+    <div class="nav-links" id="navLinks">
+      <a href="./index.html">Home</a>
+      <a href="./events.html">Past Events</a>
+      <a href="./explore.html">Explore Events</a>
+      <a href="./login.html">Login</a>
+      <a href="./register.html">Register</a>
+    </div>
+  </nav>
+
+  <header class="intro">
+    <div class="eyebrow">The Eventify Journal · Memories & Moments</div>
+    <h1>Every event leaves<br> a story <em>behind.</em></h1>
+    <p>
+      From creative workshops to unforgettable gatherings, explore the
+      moments people share, the ideas they discover, and the connections
+      they take home.
+    </p>
+  </header>
+
+  <section class="feature">
+    <div class="feature-image">
+      <img
+        src="https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1200&q=85"
+        alt="A live music festival with a crowd">
+    </div>
+
+    <div class="feature-copy">
+      <div class="number">FEATURED STORY / 01</div>
+      <h2>More than a night. A shared experience.</h2>
+      <p>
+        A gathering becomes memorable when music, creativity and people
+        come together. Discover how events can turn strangers into
+        communities and ordinary evenings into lasting memories.
+      </p>
+      <span class="tag">Live Experiences</span>
+      <span class="tag">Community</span>
+    </div>
+  </section>
+
+  <section class="stories">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow">Inside the memories</div>
+        <h2>Stories worth revisiting.</h2>
+      </div>
+      <p>A collection of experiences and ideas.</p>
+    </div>
+
+    <div class="story-grid">
+      <article class="story large">
+        <img
+          src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1000&q=85"
+          alt="People collaborating during a learning session">
+        <div class="meta">01 — Learn & Connect</div>
+        <h3>When a room full of ideas becomes a room full of possibilities</h3>
+        <p>
+          Workshops give people a chance to exchange knowledge, explore
+          new skills and learn from different perspectives. Sometimes
+          the most valuable takeaway is the person you meet.
+        </p>
+      </article>
+
+      <div class="story-stack">
+        <article class="story">
+          <img
+            src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=85"
+            alt="A beautifully arranged celebration venue">
+          <div class="meta">02 — Celebrate Together</div>
+          <h3>Small details. Big memories.</h3>
+          <p>
+            Thoughtful planning, welcoming spaces and shared moments
+            help create celebrations that feel special.
+          </p>
+        </article>
+
+        <article class="story">
+          <img
+            src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=900&q=85"
+            alt="A lively outdoor gathering">
+          <div class="meta">03 — Find Your People</div>
+          <h3>Different people, one unforgettable experience.</h3>
+          <p>
+            Events can bring together people with different interests
+            and help new friendships and collaborations begin.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="timeline-section">
+    <div class="eyebrow">The experience timeline</div>
+    <h2>What people can take away.</h2>
+    <p class="timeline-intro">
+      Every gathering offers something different. These are examples
+      of the kinds of experiences attendees might gain.
+    </p>
+
+    <div class="timeline">
+      <article class="timeline-item">
+        <div class="date">BEFORE THE EVENT</div>
+        <h3>Curiosity brings people together</h3>
+        <p>
+          Attendees discover a new topic, explore an interest and arrive
+          ready to learn something outside their usual routine.
+        </p>
+      </article>
+
+      <article class="timeline-item">
+        <div class="date">DURING THE EVENT</div>
+        <h3>Ideas turn into conversations</h3>
+        <p>
+          Group activities, demonstrations and discussions create
+          opportunities to share knowledge and build confidence.
+        </p>
+      </article>
+
+      <article class="timeline-item">
+        <div class="date">AFTER THE EVENT</div>
+        <h3>Memories become motivation</h3>
+        <p>
+          People leave with new perspectives, useful connections
+          and ideas they can explore further.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="eyebrow">Your next chapter starts here</div>
+    <h2>Your next great memory awaits.</h2>
+    <p>Explore the Eventify homepage and discover your next experience.</p>
+    <a href="./index.html" class="button">Back to Home ↗</a>
+  </section>
+
+  <footer>
+    <div>© 2026 Eventify. All rights reserved.</div>
+    <div>Made for moments that matter.</div>
+  </footer>
+
+</body>
+</html>

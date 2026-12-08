@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eventify | Discover Events</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #100e14;
+      color: #f8f6fc;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    nav {
+      padding: 22px 8%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #332b40;
+    }
+
+    .logo {
+      font-family: 'Outfit', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .logo span {
+      color: #a88bff;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      color: #b8b2c3;
+      font-size: 14px;
+    }
+
+    .nav-links a:hover {
+      color: #a88bff;
+    }
+
+    .hero {
+      min-height: 570px;
+      padding: 90px 8%;
+      display: flex;
+      align-items: center;
+      background:
+        linear-gradient(90deg, rgba(16,14,20,.98), rgba(16,14,20,.55)),
+        url("https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1600&q=85") center/cover;
+    }
+
+    .hero-content {
+      max-width: 670px;
+    }
+
+    .eyebrow {
+      color: #a88bff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(42px, 7vw, 76px);
+      line-height: 1.08;
+      margin: 20px 0;
+    }
+
+    h1 span {
+      color: #a88bff;
+    }
+
+    .hero p {
+      color: #d0cbd7;
+      line-height: 1.8;
+      max-width: 530px;
+      margin-bottom: 30px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 14px 23px;
+      background: #a88bff;
+      color: #17111f;
+      font-weight: 700;
+      border-radius: 7px;
+      transition: .25s;
+    }
+
+    .btn:hover {
+      background: #c6b4ff;
+      transform: translateY(-2px);
+    }
+
+    .secondary-btn {
+      display: inline-block;
+      padding: 13px 22px;
+      border: 1px solid #827095;
+      border-radius: 7px;
+      margin-left: 10px;
+      font-weight: 600;
+    }
+
+    .secondary-btn:hover {
+      border-color: #a88bff;
+      color: #c6b4ff;
+    }
+
+    .intro {
+      padding: 75px 8% 35px;
+    }
+
+    .intro h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 36px;
+      margin: 12px 0;
+    }
+
+    .intro p {
+      color: #b8b2c3;
+      max-width: 620px;
+      line-height: 1.8;
+    }
+
+    .highlights {
+      padding: 20px 8% 75px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .highlight {
+      padding: 27px;
+      background: #1b1822;
+      border: 1px solid #332b40;
+      border-radius: 12px;
+      transition: .25s;
+    }
+
+    .highlight:hover {
+      border-color: #8d70c4;
+      transform: translateY(-4px);
+    }
+
+    .highlight .icon {
+      font-size: 30px;
+      margin-bottom: 15px;
+    }
+
+    .highlight h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 21px;
+      margin-bottom: 10px;
+    }
+
+    .highlight p {
+      color: #b8b2c3;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .explore-section {
+      margin: 0 8% 80px;
+      padding: 50px 30px;
+      text-align: center;
+      background: linear-gradient(120deg, #241a34, #17131f);
+      border: 1px solid #49375e;
+      border-radius: 14px;
+    }
+
+    .explore-section h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(30px, 4vw, 44px);
+      margin: 12px 0;
+    }
+
+    .explore-section p {
+      color: #b8b2c3;
+      margin-bottom: 25px;
+    }
+
+    footer {
+      padding: 25px 8%;
+      border-top: 1px solid #332b40;
+      display: flex;
+      justify-content: space-between;
+      color: #b8b2c3;
+      font-size: 13px;
+      gap: 15px;
+    }
+
+    @media (max-width: 700px) {
+      nav {
+        align-items: flex-start;
+        gap: 15px;
+      }
+
+      .nav-links {
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        font-size: 12px;
+      }
+
+      .hero {
+        min-height: 480px;
+        padding: 65px 6%;
+      }
+
+      .intro {
+        padding: 55px 6% 25px;
+      }
+
+      .highlights {
+        padding: 20px 6% 60px;
+        grid-template-columns: 1fr;
+      }
+
+      .explore-section {
+        margin: 0 6% 60px;
+        padding: 35px 20px;
+      }
+
+      .secondary-btn {
+        margin: 12px 0 0;
+      }
+
+      footer {
+        flex-direction: column;
+      }
+    }
+  </style>
+  
+</head>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+    const token = localStorage.getItem('token');
+    const navLinks = document.getElementById('navLinks');
+
+    if (!navLinks) return;
+
+    if (user && token) {
+      const initial = (user.name || 'U').charAt(0).toUpperCase();
+
+      navLinks.innerHTML = `
+        <a href="./index.html">Home</a>
+        <a href="./events.html">Past Events</a>
+        <a href="./explore.html">Explore Events</a>
+        ${user.role === 'admin' ? '<a href="./admin.html" style="color:#a88bff; font-weight:700;">Admin Dashboard</a>' : ''}
+        <a href="./profile.html" style="width:36px; height:36px; border-radius:50%; background:#2a2038; border:2px solid #a88bff; color:#a88bff; font-weight:700; display:flex; align-items:center; justify-content:center; text-decoration:none;" title="View Profile">${initial}</a>
+      `;
+    } else {
+      navLinks.innerHTML = `
+        <a href="./index.html">Home</a>
+        <a href="./events.html">Past Events</a>
+        <a href="./explore.html">Explore Events</a>
+        <a href="./login.html">Login</a>
+        <a href="./register.html">Register</a>
+      `;
+    }
+  });
+</script>
+<body>
+
+ <nav>
+    <a href="./index.html" class="logo">Event<span>ify.</span></a>
+    <!-- Added id="navLinks" and removed duplicate nested div -->
+    <div class="nav-links" id="navLinks">
+      <a href="./index.html">Home</a>
+      <a href="./events.html">Past Events</a>
+      <a href="./explore.html">Explore Events</a>
+      <a href="./login.html">Login</a>
+      <a href="./register.html">Register</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-content">
+      <div class="eyebrow">Discover · Connect · Experience</div>
+
+      <h1>Make plans.<br>Make <span>memories.</span></h1>
+
+      <p>
+        Find exciting events, discover new interests, meet people
+        who share your passions and create experiences worth remembering.
+      </p>
+
+      <a href="./explore.html" class="btn">Explore Events →</a>
+
+      <a href="./events.html" class="secondary-btn">
+        Past Experiences
+      </a>
+    </div>
+  </header>
+
+  <section class="intro">
+    <div class="eyebrow">Welcome to Eventify</div>
+    <h2>More than just an event.</h2>
+    <p>
+      From technology workshops and creative festivals to music nights
+      and networking meetups, Eventify helps you discover experiences
+      that bring people together.
+    </p>
+  </section>
+
+  <section class="highlights">
+    <article class="highlight">
+      <div class="icon">🎟️</div>
+      <h3>Discover Events</h3>
+      <p>
+        Explore different event categories and find an experience
+        that matches your interests.
+      </p>
+    </article>
+
+    <article class="highlight">
+      <div class="icon">📍</div>
+      <h3>Find Your Place</h3>
+      <p>
+        Check event dates, times and locations before deciding
+        which event you want to attend.
+      </p>
+    </article>
+
+    <article class="highlight">
+      <div class="icon">✨</div>
+      <h3>Create Memories</h3>
+      <p>
+        Take part in activities, learn new things and make every
+        experience meaningful.
+      </p>
+    </article>
+  </section>
+
+  <section class="explore-section">
+    <div class="eyebrow">Your next experience starts here</div>
+
+    <h2>Ready to discover something new?</h2>
+
+    <p>
+      Browse events, compare ticket prices and explore what's happening.
+    </p>
+
+    <a href="./explore.html" class="btn">
+      Discover All Events →
+    </a>
+  </section>
+
+  <footer>
+    <span>© 2026 Eventify. All rights reserved.</span>
+    <span>Discover. Participate. Remember.</span>
+  </footer>
+
+</body>
+</html>

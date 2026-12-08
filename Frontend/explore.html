@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore Events | Eventify</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #100e14;
+      --card: #1b1822;
+      --purple: #a88bff;
+      --purple-light: #c6b4ff;
+      --text: #f8f6fc;
+      --muted: #b8b2c3;
+      --border: #332b40;
+      --danger: #ff5c7c;
+    }
+    body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; }
+    a { text-decoration: none; color: inherit; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+
+    nav { padding: 20px 7%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+    .logo { font-family: 'Outfit', sans-serif; font-size: 27px; font-weight: 800; }
+    .logo span { color: var(--purple); }
+    .nav-links { display: flex; gap: 26px; color: var(--muted); font-size: 14px; align-items: center; }
+    .nav-links a:hover { color: var(--purple); }
+
+    /* Circle Profile Avatar Icon */
+    .profile-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #2a2038;
+      border: 2px solid var(--purple);
+      color: var(--purple);
+      font-weight: 700;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .profile-avatar:hover { background: var(--purple); color: #100e14; transform: scale(1.05); }
+
+    .hero { padding: 65px 7% 35px; background: radial-gradient(ellipse at 85% 10%, #382253 0%, transparent 38%); }
+    .eyebrow { color: var(--purple); font-size: 12px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; }
+    .hero h1 { font-family: 'Outfit', sans-serif; font-size: clamp(38px, 6vw, 68px); line-height: 1.08; margin: 17px 0; }
+    .hero h1 span { color: var(--purple); }
+    .hero p { color: var(--muted); max-width: 580px; line-height: 1.8; }
+
+    .demo-note { margin: 25px 7% 0; padding: 13px 16px; border: 1px solid #57446e; border-radius: 8px; color: #d7c9ff; background: #20182b; font-size: 13px; }
+
+    .filters { padding: 30px 7%; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .filters input, .filters select { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 13px 15px; border-radius: 8px; outline: none; }
+    .filters input { flex: 1; min-width: 200px; }
+    .filters select { min-width: 160px; }
+    .filters input:focus, .filters select:focus { border-color: var(--purple); }
+
+    .events-section { padding: 10px 7% 80px; }
+    .section-top { display: flex; justify-content: space-between; align-items: end; margin-bottom: 25px; gap: 15px; }
+    .section-top h2 { font-family: 'Outfit', sans-serif; font-size: 30px; }
+    .section-top p { color: var(--muted); font-size: 13px; }
+
+    .event-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 23px; }
+    .event-card { background: var(--card); border: 1px solid var(--border); border-radius: 13px; overflow: hidden; transition: transform 0.25s, border-color 0.25s; }
+    .event-card:hover { transform: translateY(-5px); border-color: #8a6cc8; }
+    .event-image { position: relative; height: 205px; overflow: hidden; }
+    .event-image img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s; }
+    .event-card:hover .event-image img { transform: scale(1.05); }
+    .category { position: absolute; top: 13px; left: 13px; background: #17111f; color: #e4d9ff; padding: 6px 11px; border-radius: 5px; font-size: 11px; font-weight: 700; }
+    .event-content { padding: 20px; }
+    .event-content h3 { font-family: 'Outfit', sans-serif; font-size: 22px; margin-bottom: 13px; }
+    .event-info { display: grid; gap: 9px; color: var(--muted); font-size: 13px; }
+    .event-info span { display: flex; gap: 9px; align-items: flex-start; }
+    .event-info b { color: var(--text); font-weight: 600; }
+    .event-bottom { margin-top: 19px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .price small { display: block; color: var(--muted); font-size: 11px; margin-bottom: 3px; }
+    .price strong { font-size: 20px; }
+
+    .book-btn, .primary-btn { border: none; background: var(--purple); color: #17111f; font-weight: 700; padding: 11px 15px; border-radius: 7px; font-size: 13px; transition: background 0.2s; }
+    .book-btn:hover, .primary-btn:hover { background: #c6b4ff; }
+    .no-results { display: none; padding: 35px 0; color: var(--muted); text-align: center; grid-column: 1 / -1; }
+
+    /* Modals */
+    .modal { display: none; position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, 0.82); padding: 20px; overflow-y: auto; align-items: center; justify-content: center; }
+    .modal.show { display: flex; }
+    .modal-box { width: 100%; max-width: 520px; background: #1b1722; border: 1px solid #49375e; border-radius: 14px; padding: 28px; position: relative; margin: auto; max-height: 85vh; overflow-y: auto; }
+    .close-btn { position: absolute; right: 18px; top: 14px; background: transparent; color: white; border: none; font-size: 27px; }
+    .modal-box h2 { font-family: 'Outfit', sans-serif; font-size: 26px; margin-bottom: 12px; }
+
+    .booking-summary { background: #110e16; border: 1px solid var(--border); padding: 15px; border-radius: 8px; margin-bottom: 20px; line-height: 1.9; font-size: 13px; color: var(--muted); }
+    .booking-summary strong { color: var(--text); }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; margin-bottom: 7px; }
+    .form-group input, .form-group select { width: 100%; padding: 12px; background: #100e14; color: white; border: 1px solid #44384f; border-radius: 7px; outline: none; }
+    .form-group input:focus, .form-group select:focus { border-color: var(--purple); }
+    .total-row { display: flex; justify-content: space-between; padding: 17px 0; border-top: 1px solid var(--border); font-weight: 700; }
+    .total-row strong { color: var(--purple); font-size: 22px; }
+    .full-btn { width: 100%; padding: 14px; }
+    .fine-print { font-size: 11px; color: var(--muted); margin-top: 12px; line-height: 1.6; }
+
+    /* Profile Specific Modal Styles */
+    .profile-info { text-align: center; margin-bottom: 20px; }
+    .large-avatar { width: 65px; height: 65px; border-radius: 50%; background: #2a2038; border: 2px solid var(--purple); color: var(--purple); font-size: 26px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; }
+    .role-badge { display: inline-block; background: rgba(168, 139, 255, 0.15); color: var(--purple); border: 1px solid var(--purple); padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; margin-top: 6px; }
+    .tickets-section { border-top: 1px solid var(--border); padding-top: 16px; margin-top: 15px; }
+    .tickets-section h4 { font-size: 14px; margin-bottom: 12px; color: var(--purple); }
+    .ticket-card { background: #100e14; border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 8px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .btn-logout { width: 100%; padding: 12px; background: var(--danger); border: none; border-radius: 8px; color: white; font-weight: 700; cursor: pointer; margin-top: 20px; }
+
+    footer { border-top: 1px solid var(--border); padding: 25px 7%; color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; gap: 15px; }
+  </style>
+</head>
+
+<body>
+
+  <nav>
+    <a href="./index.html" class="logo">Event<span>ify.</span></a>
+    <div class="nav-links" id="navLinks">
+      <a href="./index.html">Home</a>
+      <a href="./events.html">Past Events</a>
+      <a href="./explore.html">Explore Events</a>
+      <a href="./login.html" id="loginNavLink">Login</a>
+      <a href="./register.html" id="regNavLink">Register</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="eyebrow">Find your next experience</div>
+    <h1>Something exciting<br>is <span>happening.</span></h1>
+    <p>Discover workshops, music nights, technology events and creative experiences. Reserve your ticket and get ready for something memorable.</p>
+  </header>
+
+  <div class="demo-note">
+    <strong>Project demo:</strong> These are sample event listings and illustrative prices, venues and prize amounts. Checkout is simulated and no real payment will be taken.
+  </div>
+
+  <section class="filters">
+    <input type="search" id="searchInput" placeholder="Search events or locations..." aria-label="Search events or locations">
+    <select id="categoryFilter" aria-label="Filter by category">
+      <option value="all">All categories</option>
+      <option value="technology">Technology</option>
+      <option value="music">Music</option>
+      <option value="workshop">Workshop</option>
+      <option value="art">Art & Culture</option>
+      <option value="business">Business</option>
+      <option value="gaming">Gaming</option>
+    </select>
+  </section>
+
+  <main class="events-section">
+    <div class="section-top">
+      <div>
+        <div class="eyebrow">Choose your experience</div>
+        <h2>Explore events</h2>
+      </div>
+      <p id="eventCount">Loading events...</p>
+    </div>
+
+    <div class="event-grid" id="eventGrid"></div>
+    <p class="no-results" id="noResults">No events found. Try another search or category.</p>
+  </main>
+
+  <footer>
+    <span>© 2026 Eventify</span>
+    <span>Discover. Participate. Remember.</span>
+  </footer>
+
+  <!-- Booking form modal -->
+  <div class="modal" id="bookingModal">
+    <div class="modal-box">
+      <button class="close-btn" id="closeBooking">&times;</button>
+      <div class="eyebrow">Your next experience</div>
+      <h2>Book your tickets</h2>
+      <div class="booking-summary" id="bookingSummary"></div>
+      <form id="bookingForm">
+        <div class="form-group">
+          <label for="attendeeName">Attendee name</label>
+          <input id="attendeeName" type="text" required placeholder="Enter attendee name">
+        </div>
+        <div class="form-group">
+          <label for="attendeeEmail">Email address</label>
+          <input id="attendeeEmail" type="email" required placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label for="ticketQuantity">Number of tickets</label>
+          <select id="ticketQuantity">
+            <option value="1">1 ticket</option>
+            <option value="2">2 tickets</option>
+            <option value="3">3 tickets</option>
+            <option value="4">4 tickets</option>
+            <option value="5">5 tickets</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="paymentMethod">Payment method</label>
+          <select id="paymentMethod">
+            <option value="UPI (demo)">UPI (demo)</option>
+            <option value="Card (demo)">Debit/Credit card (demo)</option>
+          </select>
+        </div>
+        <div class="total-row">
+          <span>Total amount</span>
+          <strong id="totalAmount">₹0</strong>
+        </div>
+        <button class="primary-btn full-btn" type="submit">Confirm Demo Booking</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ticket confirmation modal -->
+  <div class="modal" id="ticketModal">
+    <div class="modal-box">
+      <button class="close-btn" id="closeTicket">&times;</button>
+      <div style="font-size:40px; color:#a88bff;">✓</div>
+      <h2>Your ticket is ready!</h2>
+      <div id="ticketPreview" style="margin:15px 0; background:#100e14; border:1px dashed #a88bff; padding:15px; border-radius:8px;"></div>
+      <button class="primary-btn full-btn" id="downloadTicket">Download PDF Ticket</button>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div class="modal" id="profileModal">
+    <div class="modal-box">
+      <button class="close-btn" id="closeProfile">&times;</button>
+      <div class="profile-info">
+        <div class="large-avatar" id="modalInitial">U</div>
+        <h2 id="modalName">User Name</h2>
+        <p id="modalEmail" style="color: var(--muted); font-size: 13px;">user@example.com</p>
+        <span class="role-badge" id="modalRole">USER</span>
+      </div>
+
+      <div class="tickets-section">
+        <h4>My Booked Tickets</h4>
+        <div id="userTicketsList">
+          <p style="color: var(--muted); font-size: 12px;">Loading tickets...</p>
+        </div>
+      </div>
+
+      <button class="btn-logout" id="logoutBtn">Log Out</button>
+    </div>
+  </div>
+
+  <script>
+    let eventsData = {};
+    let selectedEvent = null;
+    let latestTicket = null;
+
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+    const token = localStorage.getItem('token');
+
+    // 1. Setup Auth Header: Replace Login/Register with Circle Icon
+    function setupNav() {
+      const navLinks = document.getElementById('navLinks');
+      if (user && token) {
+        const initial = (user.name || 'U').charAt(0).toUpperCase();
+        navLinks.innerHTML = `
+          <a href="./index.html">Home</a>
+          <a href="./events.html">Past Events</a>
+          <a href="./explore.html" style="color:#a88bff;">Explore Events</a>
+          ${user.role === 'admin' ? '<a href="./admin.html" style="color:#a88bff; font-weight:700;">Admin Dashboard</a>' : ''}
+          <div class="profile-avatar" id="profileAvatarBtn" title="View Profile">${initial}</div>
+        `;
+
+        document.getElementById('profileAvatarBtn').addEventListener('click', openProfileModal);
+      } else {
+        navLinks.innerHTML = `
+          <a href="./index.html">Home</a>
+          <a href="./events.html">Past Events</a>
+          <a href="./explore.html" style="color:#a88bff;">Explore Events</a>
+          <a href="./login.html">Login</a>
+          <a href="./register.html">Register</a>
+        `;
+      }
+    }
+
+    // 2. Profile Modal Logic
+    const profileModal = document.getElementById('profileModal');
+    document.getElementById('closeProfile').addEventListener('click', () => profileModal.classList.remove('show'));
+
+    function openProfileModal() {
+      if (!user) return;
+      const initial = (user.name || 'U').charAt(0).toUpperCase();
+      document.getElementById('modalInitial').textContent = initial;
+      document.getElementById('modalName').textContent = user.name || 'User';
+      document.getElementById('modalEmail').textContent = user.email || '';
+      document.getElementById('modalRole').textContent = (user.role || 'user').toUpperCase();
+
+      profileModal.classList.add('show');
+      fetchUserTickets();
+    }
+
+    async function fetchUserTickets() {
+      const list = document.getElementById('userTicketsList');
+      try {
+        const res = await fetch('http://localhost:5502/api/bookings/user', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (!data.bookings || data.bookings.length === 0) {
+          list.innerHTML = `<p style="color: var(--muted); font-size: 12px;">No booked tickets found.</p>`;
+          return;
+        }
+        list.innerHTML = data.bookings.map(b => `
+          <div class="ticket-card">
+            <div>
+              <strong>${b.event_title}</strong><br>
+              <small style="color: var(--muted);">${b.booking_ref} · ${b.quantity} ticket(s)</small>
+            </div>
+            <strong style="color: var(--purple);">₹${b.total_amount}</strong>
+          </div>
+        `).join('');
+      } catch (err) {
+        list.innerHTML = `<p style="color: var(--muted); font-size: 12px;">No booked tickets found.</p>`;
+      }
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.clear();
+      window.location.href = './login.html';
+    });
+
+    // 3. Load & Render Events
+    async function loadEvents(search = "", category = "all") {  
+      try {      let url = `http://localhost:5502/api/events?`;
+        if (category && category !== "all") url += `category=${category}&`;
+        if (search) url += `search=${encodeURIComponent(search)}`;
+
+        const response = await fetch(url);
+        const data = await response.json();
+        
+        eventsData = {};
+        data.events.forEach(ev => { eventsData[ev.id] = ev; });
+        renderEvents(data.events);
+      } catch (err) {
+        console.error("Error fetching events:", err);
+      }
+    }
+
+    function renderEvents(eventsList) {
+      const eventGrid = document.getElementById("eventGrid");
+      const noResults = document.getElementById("noResults");
+      const eventCount = document.getElementById("eventCount");
+
+      eventGrid.innerHTML = "";
+      if (eventsList.length === 0) {
+        noResults.style.display = "block";
+        eventCount.textContent = "0 events found";
+        return;
+      }
+
+      noResults.style.display = "none";
+      eventCount.textContent = eventsList.length + " events found";
+
+      eventsList.forEach(ev => {
+        const card = document.createElement("article");
+        card.className = "event-card";
+        card.innerHTML = `
+          <div class="event-image">
+            <img src="${ev.image_url}" alt="${ev.title}">
+            <span class="category">${ev.category.toUpperCase()}</span>
+          </div>
+          <div class="event-content">
+            <h3>${ev.title}</h3>
+            <div class="event-info">
+              <span>📅 <b>${ev.date} · ${ev.time}</b></span>
+              <span>📍 ${ev.location}</span>
+              <span>🏆 Prize: <b>${ev.prize}</b></span>
+            </div>
+            <div class="event-bottom">
+              <div class="price"><small>Price</small><strong>₹${ev.price}</strong></div>
+              <button class="book-btn" data-event="${ev.id}">Book Tickets</button>
+            </div>
+          </div>
+        `;
+        eventGrid.appendChild(card);
+      });
+
+      document.querySelectorAll(".book-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedEvent = eventsData[btn.dataset.event];
+          if (!selectedEvent) return;
+
+          document.getElementById("bookingSummary").innerHTML = `
+            <div><strong>${selectedEvent.title}</strong></div>
+            <div>📅 ${selectedEvent.date} · ${selectedEvent.time}</div>
+            <div>📍 ${selectedEvent.location}</div>
+            <div>Price: ₹${selectedEvent.price}</div>
+          `;
+
+          if (user) {
+            document.getElementById("attendeeName").value = user.name || "";
+            document.getElementById("attendeeEmail").value = user.email || "";
+          }
+
+          updateTotal();
+          document.getElementById("bookingModal").classList.add("show");
+        });
+      });
+    }
+
+    function updateTotal() {
+      if (!selectedEvent) return;
+      const quantity = Number(document.getElementById("ticketQuantity").value);
+      document.getElementById("totalAmount").textContent = "₹" + (selectedEvent.price * quantity);
+    }
+
+    document.getElementById("ticketQuantity").addEventListener("change", updateTotal);
+    document.getElementById("closeBooking").addEventListener("click", () => document.getElementById("bookingModal").classList.remove("show"));
+    document.getElementById("closeTicket").addEventListener("click", () => document.getElementById("ticketModal").classList.remove("show"));
+
+    // 4. Submit Booking
+    document.getElementById("bookingForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!selectedEvent) return;
+
+      const name = document.getElementById("attendeeName").value.trim();
+      const email = document.getElementById("attendeeEmail").value.trim();
+      const quantity = Number(document.getElementById("ticketQuantity").value);
+      const paymentMethod = document.getElementById("paymentMethod").value;
+
+      try {
+        const response = await fetch("http://localhost:5502/api/bookings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            eventId: selectedEvent.id,
+            attendeeName: name,
+            attendeeEmail: email,
+            quantity: quantity,
+            paymentMethod: paymentMethod
+          })
+        });
+
+        const data = await response.json();
+        if (!response.ok) { alert(data.error || "Booking failed."); return; }
+
+        latestTicket = data.ticket;
+        document.getElementById("ticketPreview").innerHTML = `
+          <h3>${latestTicket.eventName}</h3>
+          <p>Attendee: ${latestTicket.attendee}</p>
+          <p>Booking Ref: <b>${latestTicket.bookingId}</b></p>
+          <p>Tickets: ${latestTicket.quantity} | Total: ₹${latestTicket.total}</p>
+        `;
+
+        document.getElementById("bookingModal").classList.remove("show");
+        document.getElementById("ticketModal").classList.add("show");
+      } catch (err) {
+        alert("Cannot connect to backend server.");
+      }
+    });
+
+    // 5. PDF Ticket Download
+    document.getElementById("downloadTicket").addEventListener("click", () => {
+      if (!latestTicket) return;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a6" });
+
+      doc.setFillColor(27, 24, 34);
+      doc.rect(0, 0, 105, 148, 'F');
+      doc.setTextColor(168, 139, 255);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(14);
+      doc.text("EVENTIFY TICKET", 10, 18);
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(12);
+      doc.text(latestTicket.eventName, 10, 30);
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(184, 178, 195);
+      doc.text(`Booking Ref: ${latestTicket.bookingId}`, 10, 42);
+      doc.text(`Attendee: ${latestTicket.attendee}`, 10, 50);
+      doc.text(`Date & Time: ${latestTicket.date} | ${latestTicket.time}`, 10, 58);
+      doc.text(`Quantity: ${latestTicket.quantity} Ticket(s)`, 10, 66);
+      doc.text(`Total Paid: ₹${latestTicket.total}`, 10, 74);
+
+      doc.save(`Ticket-${latestTicket.bookingId}.pdf`);
+    });
+
+    // Filters
+    document.getElementById("searchInput").addEventListener("input", () => {
+      loadEvents(document.getElementById("searchInput").value, document.getElementById("categoryFilter").value);
+    });
+    document.getElementById("categoryFilter").addEventListener("change", () => {
+      loadEvents(document.getElementById("searchInput").value, document.getElementById("categoryFilter").value);
+    });
+
+    setupNav();
+    loadEvents();
+  </script>
+</body>
+</html>

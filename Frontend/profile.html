@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile | Eventify</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #100e14;
+      --card: #1b1822;
+      --purple: #a88bff;
+      --text: #f8f6fc;
+      --muted: #b8b2c3;
+      --border: #332b40;
+      --danger: #ff5c7c;
+    }
+    body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; display: flex; flex-direction: column; }
+    a { text-decoration: none; color: inherit; }
+
+    nav { padding: 20px 7%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+    .logo { font-family: 'Outfit', sans-serif; font-size: 27px; font-weight: 800; }
+    .logo span { color: var(--purple); }
+    .nav-links { display: flex; gap: 26px; color: var(--muted); font-size: 14px; align-items: center; }
+    .nav-links a:hover { color: var(--purple); }
+
+    .profile-container { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+    .profile-card { width: 100%; max-width: 480px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 36px; text-align: center; }
+
+    .avatar { width: 80px; height: 80px; background: #2b2238; color: var(--purple); border: 2px solid var(--purple); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 700; margin: 0 auto 20px; }
+    .profile-card h1 { font-family: 'Outfit', sans-serif; font-size: 28px; margin-bottom: 6px; }
+    .role-badge { display: inline-block; background: rgba(168, 139, 255, 0.15); color: var(--purple); border: 1px solid var(--purple); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 24px; }
+
+    .info-group { background: #110e16; border: 1px solid var(--border); border-radius: 10px; padding: 16px; text-align: left; margin-bottom: 12px; }
+    .info-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; margin-bottom: 4px; }
+    .info-value { font-size: 15px; font-weight: 600; color: var(--text); }
+
+    .admin-link { display: block; margin-top: 15px; font-size: 13px; color: var(--purple); font-weight: 600; text-decoration: underline; }
+
+    .btn-logout { width: 100%; margin-top: 24px; padding: 13px; background: rgba(255, 92, 124, 0.12); border: 1px solid var(--danger); color: var(--danger); border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; transition: 0.2s; }
+    .btn-logout:hover { background: var(--danger); color: white; }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="./index.html" class="logo">Event<span>ify.</span></a>
+    <div class="nav-links" id="navLinks">
+      <a href="./index.html">Home</a>
+      <a href="./events.html">Past Events</a>
+      <a href="./explore.html">Explore Events</a>
+      <!-- Auth state links populated dynamically -->
+    </div>
+  </nav>
+
+  <div class="profile-container">
+    <div class="profile-card">
+      <div class="avatar" id="userInitial">U</div>
+      <h1 id="userName">User Name</h1>
+      <span class="role-badge" id="userRole">USER</span>
+
+      <div class="info-group">
+        <div class="info-label">Full Name</div>
+        <div class="info-value" id="infoName">-</div>
+      </div>
+
+      <div class="info-group">
+        <div class="info-label">Email Address</div>
+        <div class="info-value" id="infoEmail">-</div>
+      </div>
+
+      <div id="adminPanelArea" style="display: none;">
+        <a href="./admin.html" class="admin-link">Go to Admin Dashboard →</a>
+      </div>
+
+      <button class="btn-logout" id="logoutBtn">Log Out</button>
+    </div>
+  </div>
+
+  <script>
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+    const token = localStorage.getItem('token');
+
+    if (!user || !token) {
+      alert('You must be logged in to access profile.');
+      window.location.href = './login.html';
+    } else {
+      document.getElementById('userName').textContent = user.name || 'User';
+      document.getElementById('infoName').textContent = user.name || '-';
+      document.getElementById('infoEmail').textContent = user.email || '-';
+      document.getElementById('userRole').textContent = (user.role || 'user').toUpperCase();
+      document.getElementById('userInitial').textContent = (user.name || 'U').charAt(0).toUpperCase();
+
+      if (user.role === 'admin') {
+        document.getElementById('adminPanelArea').style.display = 'block';
+      }
+    }
+
+    // Dynamic Header script
+    const navLinks = document.getElementById('navLinks');
+    navLinks.innerHTML = `
+      <a href="./index.html">Home</a>
+      <a href="./events.html">Past Events</a>
+      <a href="./explore.html">Explore Events</a>
+      <a href="./profile.html" style="color: var(--purple); font-weight: 700;">👤 Profile (${(user.role || 'user').toUpperCase()})</a>
+    `;
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      window.location.href = './login.html';
+    });
+  </script>
+</body>
+</html>
